@@ -1,0 +1,98 @@
+{
+  "formatVersion": 1,
+  "name": "Open an app on the TV",
+  "description": "Turns on the TV and opens Netflix, YouTube or another streaming app you pick.",
+  "params": [
+    {
+      "key": "app",
+      "label": "App",
+      "type": "choice",
+      "options": [
+        "youtube",
+        "netflix",
+        "prime",
+        "disney",
+        "appleTv",
+        "spotify"
+      ],
+      "default": "youtube"
+    }
+  ],
+  "steps": [
+    {
+      "on": "tv",
+      "do": "wake"
+    },
+    {
+      "on": "tv",
+      "do": "openApp",
+      "app": "{{app}}",
+      "hint": "The app must be installed on the TV."
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "פתח אפליקציה בטלוויזיה",
+      "description": "מדליק את הטלוויזיה ופותח את Netflix, YouTube או אפליקציית סטרימינג אחרת שבחרת.",
+      "params": {
+        "app": "אפליקציה"
+      }
+    },
+    "ar": {
+      "name": "افتح تطبيقًا على التلفزيون",
+      "description": "يشغّل التلفزيون ويفتح Netflix أو YouTube أو تطبيق بث آخر تختاره.",
+      "params": {
+        "app": "التطبيق"
+      }
+    },
+    "de": {
+      "name": "App auf dem Fernseher öffnen",
+      "description": "Schaltet den Fernseher ein und öffnet Netflix, YouTube oder eine andere Streaming-App deiner Wahl.",
+      "params": {
+        "app": "App"
+      }
+    },
+    "es": {
+      "name": "Abrir una app en la tele",
+      "description": "Enciende la tele y abre Netflix, YouTube u otra app de streaming que elijas.",
+      "params": {
+        "app": "App"
+      }
+    },
+    "fr": {
+      "name": "Ouvrir une appli sur la télé",
+      "description": "Allume la télé et ouvre Netflix, YouTube ou une autre appli de streaming de votre choix.",
+      "params": {
+        "app": "Appli"
+      }
+    },
+    "hi": {
+      "name": "टीवी पर ऐप खोलें",
+      "description": "टीवी चालू करता है और Netflix, YouTube या आपका चुना कोई दूसरा स्ट्रीमिंग ऐप खोलता है।",
+      "params": {
+        "app": "ऐप"
+      }
+    },
+    "pt": {
+      "name": "Abrir um app na TV",
+      "description": "Liga a TV e abre Netflix, YouTube ou outro app de streaming que você escolher.",
+      "params": {
+        "app": "App"
+      }
+    },
+    "ru": {
+      "name": "Открыть приложение на телевизоре",
+      "description": "Включает телевизор и открывает Netflix, YouTube или другое выбранное приложение.",
+      "params": {
+        "app": "Приложение"
+      }
+    },
+    "zh": {
+      "name": "在电视上打开应用",
+      "description": "打开电视，并启动 Netflix、YouTube 或你选择的其他流媒体应用。",
+      "params": {
+        "app": "应用"
+      }
+    }
+  }
+}

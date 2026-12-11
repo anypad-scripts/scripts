@@ -1,0 +1,40 @@
+# After a merge (or a maintainer push): sends the changed scripts with main's analysis to
+# script-publish, which marks them live, uploads them to R2 and rebuilds index.json.
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      FUNCTIONS_URL: ${{ vars.SUPABASE_FUNCTIONS_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the payload
+        shell: pwsh
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if ($env:BEFORE -match '^0+$') { $changes = @(git ls-files scripts | ForEach-Object { "A`t$_" }) }
+          else { $changes = @(git diff --name-status --no-renames $env:BEFORE $env:AFTER) }
+          ./tools/New-PublishPayload.ps1 -RepoRoot . -NameStatus $changes -CommitSha $env:AFTER -OutFile "$env:RUNNER_TEMP/publish.json"
+      - name: Send it to Supabase with an OIDC token
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=anypad-script-ci" | jq -r '.value')
+          curl -sSf -X POST "$FUNCTIONS_URL/script-publish" -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/json" --data-binary "@$RUNNER_TEMP/publish.json"

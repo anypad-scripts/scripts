@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Mute my mic",
+  "description": "Mutes the PC's microphone for every app, or unmutes it if it's muted.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Mutes the default microphone, or unmutes it if it is muted. Covers both the normal and the\n# communications default (the one Teams, Zoom and Discord usually use).\nAdd-Type -TypeDefinition @'\nusing System;\nusing System.Runtime.InteropServices;\n[Guid(\"5CDF2C82-841E-4546-9722-0CF74078229A\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IAudioEndpointVolume {\n  int f(); int g(); int h(); int i(); int j(); int k(); int l(); int m(); int n(); int o(); int p();\n  int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, Guid ctx);\n  int GetMute(out bool mute);\n}\n[Guid(\"D666063F-1587-4E43-81F1-B948E807363F\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }\n[Guid(\"A95664D2-9614-4F35-A746-DE8DB63617E6\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice d); }\n[ComImport, Guid(\"BCDE0395-E52F-467C-8E3D-C4579291692E\")] class MMDeviceEnumerator { }\npublic static class AnyPadMic {\n  // flow 1 = capture; role 0 = console, 2 = communications. Null when there is no microphone.\n  static IAudioEndpointVolume Vol(int role) {\n    var e = (IMMDeviceEnumerator)new MMDeviceEnumerator();\n    IMMDevice d;\n    if (e.GetDefaultAudioEndpoint(1, role, out d) != 0 || d == null) return null;\n    var iid = typeof(IAudioEndpointVolume).GUID; object o;\n    Marshal.ThrowExceptionForHR(d.Activate(ref iid, 23, IntPtr.Zero, out o));\n    return (IAudioEndpointVolume)o;\n  }\n  public static bool HasMic { get { return Vol(0) != null; } }\n  public static bool Muted { get { bool m; Marshal.ThrowExceptionForHR(Vol(0).GetMute(out m)); return m; } }\n  public static void SetMuted(bool mute) {\n    foreach (var role in new[] { 0, 2 }) { var v = Vol(role); if (v != null) Marshal.ThrowExceptionForHR(v.SetMute(mute, Guid.Empty)); }\n  }\n}\n'@\nif (-not [AnyPadMic]::HasMic) { 'No microphone is connected.'; exit 1 }\n$mute = -not [AnyPadMic]::Muted\n[AnyPadMic]::SetMuted($mute)\nif ($mute) { 'Microphone muted. Run again to unmute.' } else { 'Microphone on.' }"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "השתק את המיקרופון",
+      "description": "משתיק את המיקרופון של המחשב בכל האפליקציות, או מבטל את ההשתקה אם הוא מושתק."
+    },
+    "ar": {
+      "name": "اكتم الميكروفون",
+      "description": "يكتم ميكروفون الكمبيوتر في كل التطبيقات، أو يلغي الكتم إن كان مكتومًا."
+    },
+    "de": {
+      "name": "Mikro stummschalten",
+      "description": "Schaltet das Mikrofon des PCs für alle Apps stumm, oder wieder ein, wenn es stumm ist."
+    },
+    "es": {
+      "name": "Silenciar mi micro",
+      "description": "Silencia el micrófono del PC en todas las apps, o lo reactiva si ya está silenciado."
+    },
+    "fr": {
+      "name": "Couper mon micro",
+      "description": "Coupe le micro du PC pour toutes les applis, ou le réactive s'il est coupé."
+    },
+    "hi": {
+      "name": "मेरा माइक म्यूट करें",
+      "description": "हर ऐप के लिए कंप्यूटर का माइक्रोफ़ोन म्यूट करता है, या म्यूट हो तो अनम्यूट करता है।"
+    },
+    "pt": {
+      "name": "Silenciar meu microfone",
+      "description": "Silencia o microfone do PC em todos os apps, ou reativa se já estiver silenciado."
+    },
+    "ru": {
+      "name": "Выключить микрофон",
+      "description": "Выключает микрофон ПК во всех приложениях или включает его, если он выключен."
+    },
+    "zh": {
+      "name": "麦克风静音",
+      "description": "为所有应用静音电脑麦克风；如果已静音则取消静音。"
+    }
+  }
+}

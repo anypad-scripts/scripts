@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "name": "Free up space",
+  "description": "Empties the Recycle Bin and deletes temporary files older than a day, then says how much each one freed.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Empties the Recycle Bin and deletes temporary files older than a day; files in use are skipped.\n$ErrorActionPreference = 'SilentlyContinue'\nfunction Gb($bytes) { '{0:N2} GB' -f ($bytes / 1GB) }\nfunction CleanFolder($path) {\n  $freed = 0\n  $cutoff = (Get-Date).AddDays(-1)\n  Get-ChildItem $path -Recurse -Force -File | Where-Object { $_.LastWriteTime -lt $cutoff } | ForEach-Object {\n    $len = $_.Length\n    Remove-Item -LiteralPath $_.FullName -Force\n    if (-not (Test-Path -LiteralPath $_.FullName)) { $freed += $len }\n  }\n  Get-ChildItem $path -Recurse -Force -Directory | Sort-Object { $_.FullName.Length } -Descending |\n    Where-Object { -not (Get-ChildItem -LiteralPath $_.FullName -Force) } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }\n  $freed\n}\n$bin = 0\n(New-Object -ComObject Shell.Application).Namespace(10).Items() | ForEach-Object { $bin += $_.ExtendedProperty('Size') }\nClear-RecycleBin -Force\n'Recycle Bin   ' + (Gb $bin)\n'Temp files    ' + (Gb (CleanFolder $env:TEMP))\n'Crash dumps   ' + (Gb (CleanFolder \"$env:LOCALAPPDATA\\CrashDumps\"))\n$c = Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='$($env:SystemDrive)'\"\n''\n'Free on {0}  {1}' -f $env:SystemDrive, (Gb $c.FreeSpace)",
+      "timeoutSec": 600
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "פינוי מקום",
+      "description": "מרוקן את סל המחזור ומוחק קבצים זמניים בני יותר מיום, ואז מדווח כמה מקום התפנה בכל אחד."
+    },
+    "ar": {
+      "name": "تحرير مساحة",
+      "description": "يفرغ سلة المحذوفات ويحذف الملفات المؤقتة الأقدم من يوم، ثم يخبرك بالمساحة التي حررها كل منهما."
+    },
+    "de": {
+      "name": "Speicherplatz freigeben",
+      "description": "Leert den Papierkorb und löscht temporäre Dateien, die älter als einen Tag sind, und sagt dann, wie viel jeweils frei wurde."
+    },
+    "es": {
+      "name": "Liberar espacio",
+      "description": "Vacía la Papelera de reciclaje y borra archivos temporales de más de un día, y luego dice cuánto liberó cada uno."
+    },
+    "fr": {
+      "name": "Libérer de l'espace",
+      "description": "Vide la Corbeille et supprime les fichiers temporaires de plus d'un jour, puis indique l'espace libéré pour chacun."
+    },
+    "hi": {
+      "name": "जगह खाली करें",
+      "description": "रीसायकल बिन खाली करता है और एक दिन से पुरानी अस्थायी फ़ाइलें हटाता है, फिर बताता है कि हर एक से कितनी जगह खाली हुई।"
+    },
+    "pt": {
+      "name": "Liberar espaço",
+      "description": "Esvazia a Lixeira e apaga arquivos temporários com mais de um dia, depois diz quanto cada um liberou."
+    },
+    "ru": {
+      "name": "Освободить место",
+      "description": "Очищает корзину и удаляет временные файлы старше суток, затем сообщает, сколько места освободилось в каждом случае."
+    },
+    "zh": {
+      "name": "释放空间",
+      "description": "清空回收站并删除一天前的临时文件，然后告诉你各自释放了多少空间。"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "formatVersion": 1,
+  "name": "Turn-off timer",
+  "description": "Turns the PC off after the minutes you choose, for when you fall asleep watching. Run it again to cancel.",
+  "params": [
+    {
+      "key": "minutes",
+      "label": "Minutes",
+      "type": "choice",
+      "options": [
+        "15",
+        "30",
+        "45",
+        "60",
+        "90",
+        "120"
+      ],
+      "default": "60"
+    }
+  ],
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Run once: the PC turns off after the chosen minutes. Run again before then: the timer is cancelled.\nshutdown.exe /a 2>$null\nif ($LASTEXITCODE -eq 0) { 'Timer cancelled. The PC stays on.'; exit 0 }\n$min = [int]\"{{minutes}}\"\nshutdown.exe /s /t ($min * 60)\nif ($LASTEXITCODE -ne 0) { 'Windows refused the timer.'; exit 1 }\n'The PC turns off in {0} minutes. Run this again to cancel.' -f $min"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "טיימר כיבוי",
+      "description": "מכבה את המחשב אחרי מספר הדקות שבחרת, למקרה שנרדמים מול סרט. הרצה נוספת מבטלת.",
+      "params": {
+        "minutes": "דקות"
+      }
+    },
+    "ar": {
+      "name": "مؤقت الإيقاف",
+      "description": "يطفئ الكمبيوتر بعد الدقائق التي تختارها، لمن ينام أثناء المشاهدة. شغّله مرة أخرى للإلغاء.",
+      "params": {
+        "minutes": "الدقائق"
+      }
+    },
+    "de": {
+      "name": "Ausschalt-Timer",
+      "description": "Schaltet den PC nach den gewählten Minuten aus, falls du beim Schauen einschläfst. Nochmal ausführen bricht ab.",
+      "params": {
+        "minutes": "Minuten"
+      }
+    },
+    "es": {
+      "name": "Temporizador de apagado",
+      "description": "Apaga el PC tras los minutos que elijas, por si te duermes viendo algo. Vuelve a ejecutarlo para cancelar.",
+      "params": {
+        "minutes": "Minutos"
+      }
+    },
+    "fr": {
+      "name": "Minuteur d'extinction",
+      "description": "Éteint le PC après le nombre de minutes choisi, si vous vous endormez devant un film. Relancez-le pour annuler.",
+      "params": {
+        "minutes": "Minutes"
+      }
+    },
+    "hi": {
+      "name": "बंद करने का टाइमर",
+      "description": "आपके चुने मिनटों के बाद कंप्यूटर बंद कर देता है, देखते-देखते सो जाने के लिए। रद्द करने के लिए इसे फिर चलाएँ।",
+      "params": {
+        "minutes": "मिनट"
+      }
+    },
+    "pt": {
+      "name": "Timer de desligamento",
+      "description": "Desliga o PC depois dos minutos que você escolher, para quando você dorme assistindo. Execute de novo para cancelar.",
+      "params": {
+        "minutes": "Minutos"
+      }
+    },
+    "ru": {
+      "name": "Таймер выключения",
+      "description": "Выключает ПК через выбранное число минут, если вы уснули за просмотром. Запустите ещё раз, чтобы отменить.",
+      "params": {
+        "minutes": "Минуты"
+      }
+    },
+    "zh": {
+      "name": "关机定时器",
+      "description": "在你选择的分钟数后关闭电脑，适合看着看着睡着的时候。再运行一次即可取消。",
+      "params": {
+        "minutes": "分钟"
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "formatVersion": 1,
+  "name": "Game on the big screen",
+  "description": "Turns on the TV and the console, switches the TV to the console's HDMI input and opens the console's home screen.",
+  "params": [
+    {
+      "key": "hdmi",
+      "label": "Console's HDMI input",
+      "type": "choice",
+      "options": [
+        "HDMI 1",
+        "HDMI 2",
+        "HDMI 3",
+        "HDMI 4"
+      ],
+      "default": "HDMI 1"
+    }
+  ],
+  "steps": [
+    {
+      "on": "tv",
+      "do": "wake"
+    },
+    {
+      "on": "console",
+      "do": "wake"
+    },
+    {
+      "on": "tv",
+      "do": "input",
+      "value": "{{hdmi}}",
+      "hint": "Pick the HDMI input the console is plugged into in the script's settings."
+    },
+    {
+      "on": "console",
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "on": "console",
+      "do": "key",
+      "key": "Home",
+      "optional": true
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "משחק על המסך הגדול",
+      "description": "מדליק את הטלוויזיה ואת הקונסולה, מעביר את הטלוויזיה לכניסת ה-HDMI של הקונסולה ופותח את מסך הבית של הקונסולה.",
+      "params": {
+        "hdmi": "כניסת ה-HDMI של הקונסולה"
+      }
+    },
+    "ar": {
+      "name": "العب على الشاشة الكبيرة",
+      "description": "يشغّل التلفزيون وجهاز الألعاب، ويحوّل التلفزيون إلى مدخل HDMI الخاص بالجهاز، ويفتح شاشته الرئيسية.",
+      "params": {
+        "hdmi": "مدخل HDMI لجهاز الألعاب"
+      }
+    },
+    "de": {
+      "name": "Zocken auf dem großen Bildschirm",
+      "description": "Schaltet Fernseher und Konsole ein, stellt den Fernseher auf den HDMI-Eingang der Konsole und öffnet den Startbildschirm der Konsole.",
+      "params": {
+        "hdmi": "HDMI-Eingang der Konsole"
+      }
+    },
+    "es": {
+      "name": "A jugar en la pantalla grande",
+      "description": "Enciende la tele y la consola, pone la tele en la entrada HDMI de la consola y abre la pantalla de inicio de la consola.",
+      "params": {
+        "hdmi": "Entrada HDMI de la consola"
+      }
+    },
+    "fr": {
+      "name": "Jouer sur grand écran",
+      "description": "Allume la télé et la console, passe la télé sur l'entrée HDMI de la console et ouvre l'écran d'accueil de la console.",
+      "params": {
+        "hdmi": "Entrée HDMI de la console"
+      }
+    },
+    "hi": {
+      "name": "बड़ी स्क्रीन पर गेम",
+      "description": "टीवी और कंसोल चालू करता है, टीवी को कंसोल के HDMI इनपुट पर लाता है और कंसोल की होम स्क्रीन खोलता है।",
+      "params": {
+        "hdmi": "कंसोल का HDMI इनपुट"
+      }
+    },
+    "pt": {
+      "name": "Jogar na tela grande",
+      "description": "Liga a TV e o console, muda a TV para a entrada HDMI do console e abre a tela inicial do console.",
+      "params": {
+        "hdmi": "Entrada HDMI do console"
+      }
+    },
+    "ru": {
+      "name": "Игра на большом экране",
+      "description": "Включает телевизор и консоль, переключает телевизор на HDMI-вход консоли и открывает главный экран консоли.",
+      "params": {
+        "hdmi": "HDMI-вход консоли"
+      }
+    },
+    "zh": {
+      "name": "大屏玩游戏",
+      "description": "打开电视和游戏机，把电视切到游戏机的 HDMI 输入，并打开游戏机主屏幕。",
+      "params": {
+        "hdmi": "游戏机的 HDMI 输入"
+      }
+    }
+  }
+}

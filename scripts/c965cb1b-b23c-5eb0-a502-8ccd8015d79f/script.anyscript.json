@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "name": "Which apps need updates?",
+  "description": "Lists the apps on the PC that have a newer version. Installs nothing.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Lists the apps winget can update; installs nothing.\nif (-not (Get-Command winget -ErrorAction SilentlyContinue)) { 'winget is not installed on this PC (App Installer, from the Microsoft Store).'; exit 1 }\n[Console]::OutputEncoding = [Text.Encoding]::UTF8\n$lines = @(winget upgrade --accept-source-agreements --disable-interactivity 2>$null | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ -match '\\S' })\n$dash = -1\nfor ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^-{5,}') { $dash = $i; break } }\nif ($dash -lt 1) { 'Everything is up to date.'; exit 0 }\n# Column starts from the header, whatever language winget prints it in.\n$c = @([regex]::Matches($lines[$dash - 1], '\\S+') | ForEach-Object { $_.Index })\nif ($c.Count -lt 4) { $lines; exit 0 }\n$count = 0\nfor ($i = $dash + 1; $i -lt $lines.Count; $i++) {\n  $r = $lines[$i]\n  if ($r.Length -le $c[3] -or ($i + 1 -lt $lines.Count -and $lines[$i + 1] -match '^-{5,}')) { break }\n  $end = if ($c.Count -gt 4 -and $r.Length -gt $c[4]) { $c[4] } else { $r.Length }\n  '{0}  {1} -> {2}' -f $r.Substring(0, $c[1]).Trim(), $r.Substring($c[2], $c[3] - $c[2]).Trim(), $r.Substring($c[3], $end - $c[3]).Trim()\n  $count++\n}\n''\n'{0} apps can be updated.' -f $count",
+      "timeoutSec": 180
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "אילו אפליקציות צריכות עדכון?",
+      "description": "מציג את האפליקציות במחשב שיש להן גרסה חדשה יותר. לא מתקין כלום."
+    },
+    "ar": {
+      "name": "أي التطبيقات تحتاج إلى تحديث؟",
+      "description": "يعرض التطبيقات على الكمبيوتر التي لها إصدار أحدث. لا يثبّت شيئًا."
+    },
+    "de": {
+      "name": "Welche Apps brauchen Updates?",
+      "description": "Listet die Apps auf dem PC, für die es eine neuere Version gibt. Installiert nichts."
+    },
+    "es": {
+      "name": "¿Qué apps necesitan actualizarse?",
+      "description": "Muestra las apps del PC que tienen una versión más nueva. No instala nada."
+    },
+    "fr": {
+      "name": "Quelles applis ont des mises à jour ?",
+      "description": "Liste les applis du PC qui ont une version plus récente. N'installe rien."
+    },
+    "hi": {
+      "name": "किन ऐप को अपडेट चाहिए?",
+      "description": "कंप्यूटर के उन ऐप की सूची देता है जिनका नया वर्शन है। कुछ भी इंस्टॉल नहीं करता।"
+    },
+    "pt": {
+      "name": "Quais apps precisam de atualização?",
+      "description": "Lista os apps do PC que têm uma versão mais nova. Não instala nada."
+    },
+    "ru": {
+      "name": "Какие приложения нужно обновить?",
+      "description": "Показывает приложения на ПК, для которых есть новая версия. Ничего не устанавливает."
+    },
+    "zh": {
+      "name": "哪些应用需要更新？",
+      "description": "列出电脑上有新版本的应用。不会安装任何东西。"
+    }
+  }
+}

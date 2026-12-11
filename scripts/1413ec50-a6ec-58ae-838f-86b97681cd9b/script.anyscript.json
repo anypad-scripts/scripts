@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "name": "Reconnect Bluetooth headphones",
+  "description": "Switches Bluetooth off and on so headphones that won't connect try again. Other Bluetooth devices drop for a few seconds too.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Turns Bluetooth off and on again, like the switch in Quick Settings. Paired headphones\n# that are on reconnect by themselves a few seconds later.\nAdd-Type -AssemblyName System.Runtime.WindowsRuntime\n$asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1\nfunction Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(10000) | Out-Null; $t.Result }\n$radioType = [Windows.Devices.Radios.Radio, Windows.System.Devices, ContentType = WindowsRuntime]\n$access = [Windows.Devices.Radios.RadioAccessStatus]\nif ((Await ($radioType::RequestAccessAsync()) $access) -ne 'Allowed') { 'Windows does not let apps switch Bluetooth (Settings > Privacy & security > Radios).'; exit 1 }\n$radios = @(Await ($radioType::GetRadiosAsync()) ([System.Collections.Generic.IReadOnlyList[Windows.Devices.Radios.Radio]]) | Where-Object { $_.Kind -eq 'Bluetooth' })\nif (-not $radios) { 'This PC has no Bluetooth, or its adapter is disabled in Device Manager.'; exit 1 }\nforeach ($r in $radios) {\n  if ($r.State -eq 'Disabled') { 'Bluetooth is disabled by a hardware switch or by Windows.'; exit 1 }\n  if ($r.State -eq 'On') {\n    if ((Await ($r.SetStateAsync('Off')) $access) -ne 'Allowed') { 'Windows refused to switch Bluetooth off.'; exit 1 }\n    Start-Sleep -Seconds 3\n  }\n  if ((Await ($r.SetStateAsync('On')) $access) -ne 'Allowed') { 'Windows refused to switch Bluetooth on. Turn it on in Quick Settings.'; exit 1 }\n}\nStart-Sleep -Seconds 2\n'Bluetooth restarted. Headphones that are on reconnect within a few seconds; if not, switch them off and on.'",
+      "timeoutSec": 40
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "חבר מחדש אוזניות Bluetooth",
+      "description": "מכבה ומדליק את ה-Bluetooth כדי שאוזניות שלא מתחברות ינסו שוב. גם מכשירי Bluetooth אחרים יתנתקו לכמה שניות."
+    },
+    "ar": {
+      "name": "أعد توصيل سماعات Bluetooth",
+      "description": "يطفئ Bluetooth ثم يشغّله لتعيد السماعات التي لا تتصل المحاولة. تنقطع أجهزة Bluetooth الأخرى أيضًا لبضع ثوانٍ."
+    },
+    "de": {
+      "name": "Bluetooth-Kopfhörer neu verbinden",
+      "description": "Schaltet Bluetooth aus und wieder ein, damit Kopfhörer, die sich nicht verbinden, es neu versuchen. Andere Bluetooth-Geräte sind dabei auch ein paar Sekunden weg."
+    },
+    "es": {
+      "name": "Reconectar auriculares Bluetooth",
+      "description": "Apaga y enciende el Bluetooth para que los auriculares que no se conectan lo vuelvan a intentar. Otros dispositivos Bluetooth también se desconectan unos segundos."
+    },
+    "fr": {
+      "name": "Reconnecter le casque Bluetooth",
+      "description": "Éteint puis rallume le Bluetooth pour qu'un casque qui ne se connecte pas réessaie. Les autres appareils Bluetooth se déconnectent aussi quelques secondes."
+    },
+    "hi": {
+      "name": "ब्लूटूथ हेडफ़ोन फिर से जोड़ें",
+      "description": "ब्लूटूथ बंद करके फिर चालू करता है, ताकि न जुड़ रहे हेडफ़ोन दोबारा कोशिश करें। बाकी ब्लूटूथ डिवाइस भी कुछ सेकंड के लिए कट जाते हैं।"
+    },
+    "pt": {
+      "name": "Reconectar fones Bluetooth",
+      "description": "Desliga e liga o Bluetooth para que fones que não conectam tentem de novo. Outros aparelhos Bluetooth também caem por alguns segundos."
+    },
+    "ru": {
+      "name": "Переподключить Bluetooth-наушники",
+      "description": "Выключает и снова включает Bluetooth, чтобы наушники, которые не подключаются, попробовали ещё раз. Другие Bluetooth-устройства тоже отключатся на несколько секунд."
+    },
+    "zh": {
+      "name": "重新连接蓝牙耳机",
+      "description": "关闭再打开蓝牙，让连不上的耳机重新尝试连接。其他蓝牙设备也会断开几秒钟。"
+    }
+  }
+}

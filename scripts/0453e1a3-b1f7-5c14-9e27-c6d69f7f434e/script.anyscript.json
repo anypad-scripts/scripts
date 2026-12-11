@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Panic button",
+  "description": "Mutes the PC, pauses what's playing and hides every window. Run it again to bring it all back.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# One press hides everything; the next press brings back exactly what this one changed.\n$ErrorActionPreference = 'Stop'\n$dir = Join-Path $env:LOCALAPPDATA 'AnyPad\\scripts'\n$state = Join-Path $dir 'panic.json'\nNew-Item -ItemType Directory -Force -Path $dir | Out-Null\nAdd-Type -TypeDefinition @'\nusing System;\nusing System.Runtime.InteropServices;\n[Guid(\"5CDF2C82-841E-4546-9722-0CF74078229A\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IAudioEndpointVolume {\n  int f(); int g(); int h(); int i(); int j(); int k(); int l(); int m(); int n(); int o(); int p();\n  int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, Guid ctx);\n  int GetMute(out bool mute);\n}\n[Guid(\"D666063F-1587-4E43-81F1-B948E807363F\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }\n[Guid(\"A95664D2-9614-4F35-A746-DE8DB63617E6\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice d); }\n[ComImport, Guid(\"BCDE0395-E52F-467C-8E3D-C4579291692E\")] class MMDeviceEnumerator { }\npublic static class AnyPadAudio {\n  static IAudioEndpointVolume Vol() {\n    var e = (IMMDeviceEnumerator)new MMDeviceEnumerator();\n    IMMDevice d; Marshal.ThrowExceptionForHR(e.GetDefaultAudioEndpoint(0, 1, out d));\n    var iid = typeof(IAudioEndpointVolume).GUID; object o;\n    Marshal.ThrowExceptionForHR(d.Activate(ref iid, 23, IntPtr.Zero, out o));\n    return (IAudioEndpointVolume)o;\n  }\n  public static bool Muted { get { bool m; Marshal.ThrowExceptionForHR(Vol().GetMute(out m)); return m; }\n    set { Marshal.ThrowExceptionForHR(Vol().SetMute(value, Guid.Empty)); } }\n}\n'@\nAdd-Type -AssemblyName System.Runtime.WindowsRuntime\n$asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1\nfunction Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(5000) | Out-Null; $t.Result }\n$sessions = @()\ntry {\n  $mgrType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]\n  $sessions = @((Await ($mgrType::RequestAsync()) $mgrType).GetSessions())\n} catch {}\n$shell = New-Object -ComObject Shell.Application\n\n$saved = $null\nif (Test-Path $state) {\n  $saved = Get-Content $state -Raw | ConvertFrom-Json\n  if (-not $saved.active -or ((Get-Date) - [DateTime]$saved.at).TotalHours -gt 12) { $saved = $null }\n}\nif ($saved) {\n  @{ active = $false } | ConvertTo-Json | Set-Content $state\n  if ($saved.muted) { [AnyPadAudio]::Muted = $false }\n  foreach ($s in $sessions) { if ($saved.paused -contains $s.SourceAppUserModelId) { Await ($s.TryPlayAsync()) ([bool]) | Out-Null } }\n  $shell.UndoMinimizeALL()\n  'Back as it was.'\n} else {\n  $paused = @()\n  foreach ($s in $sessions) {\n    if ($s.GetPlaybackInfo().PlaybackStatus -eq 'Playing') {\n      if (Await ($s.TryPauseAsync()) ([bool])) { $paused += $s.SourceAppUserModelId }\n    }\n  }\n  $muted = $false\n  if (-not [AnyPadAudio]::Muted) { [AnyPadAudio]::Muted = $true; $muted = $true }\n  $shell.MinimizeAll()\n  @{ active = $true; at = (Get-Date).ToString('o'); muted = $muted; paused = $paused } | ConvertTo-Json | Set-Content $state\n  'Hidden. Run again to bring everything back.'\n}"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "כפתור פאניקה",
+      "description": "משתיק את המחשב, עוצר את מה שמתנגן וממזער את כל החלונות. הרצה נוספת מחזירה הכל."
+    },
+    "ar": {
+      "name": "زر الطوارئ",
+      "description": "يكتم صوت الكمبيوتر ويوقف ما يُشغَّل مؤقتًا ويخفي كل النوافذ. شغّله مرة أخرى لإرجاع كل شيء."
+    },
+    "de": {
+      "name": "Panikknopf",
+      "description": "Schaltet den PC stumm, pausiert, was läuft, und blendet alle Fenster aus. Nochmal ausführen bringt alles zurück."
+    },
+    "es": {
+      "name": "Botón del pánico",
+      "description": "Silencia el PC, pausa lo que suena y oculta todas las ventanas. Vuelve a ejecutarlo para recuperarlo todo."
+    },
+    "fr": {
+      "name": "Bouton panique",
+      "description": "Coupe le son du PC, met en pause ce qui joue et masque toutes les fenêtres. Relancez-le pour tout récupérer."
+    },
+    "hi": {
+      "name": "पैनिक बटन",
+      "description": "कंप्यूटर को म्यूट करता है, जो चल रहा है उसे रोकता है और हर विंडो छिपाता है। सब वापस लाने के लिए इसे फिर चलाएँ।"
+    },
+    "pt": {
+      "name": "Botão de pânico",
+      "description": "Silencia o PC, pausa o que está tocando e esconde todas as janelas. Execute de novo para trazer tudo de volta."
+    },
+    "ru": {
+      "name": "Тревожная кнопка",
+      "description": "Выключает звук на ПК, ставит на паузу то, что играет, и сворачивает все окна. Запустите ещё раз, чтобы всё вернуть."
+    },
+    "zh": {
+      "name": "紧急按钮",
+      "description": "电脑静音、暂停正在播放的内容并隐藏所有窗口。再运行一次即可全部恢复。"
+    }
+  }
+}

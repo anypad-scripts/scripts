@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "name": "Pause everything",
+  "description": "Pauses what's playing on the PC and on the TV at once.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Pauses every app that shows in Windows' media controls (Spotify, browsers, Media Player...).\nAdd-Type -AssemblyName System.Runtime.WindowsRuntime\n$asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1\nfunction Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(5000) | Out-Null; $t.Result }\n$mgrType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]\n$sessions = @((Await ($mgrType::RequestAsync()) $mgrType).GetSessions())\n$paused = @()\nforeach ($s in $sessions) {\n  if ($s.GetPlaybackInfo().PlaybackStatus -eq 'Playing') {\n    if (Await ($s.TryPauseAsync()) ([bool])) { $paused += (($s.SourceAppUserModelId -split '[!\\\\]')[-1] -replace '\\.exe$', '') }\n  }\n}\nif ($paused) { 'Paused on the PC: ' + ($paused -join ', ') } else { 'Nothing was playing on the PC.' }",
+      "optional": true
+    },
+    {
+      "on": "tv",
+      "do": "mediaControl",
+      "value": "pause",
+      "optional": true
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "עצור הכל",
+      "description": "עוצר בבת אחת את מה שמתנגן במחשב ובטלוויזיה."
+    },
+    "ar": {
+      "name": "أوقف كل شيء مؤقتًا",
+      "description": "يوقف مؤقتًا ما يُشغَّل على الكمبيوتر والتلفزيون معًا."
+    },
+    "de": {
+      "name": "Alles pausieren",
+      "description": "Pausiert auf einen Schlag, was auf dem PC und dem Fernseher läuft."
+    },
+    "es": {
+      "name": "Pausar todo",
+      "description": "Pausa a la vez lo que suena en el PC y en la tele."
+    },
+    "fr": {
+      "name": "Tout mettre en pause",
+      "description": "Met en pause d'un coup ce qui joue sur le PC et sur la télé."
+    },
+    "hi": {
+      "name": "सब रोकें",
+      "description": "कंप्यूटर और टीवी पर जो चल रहा है, उसे एक साथ रोकता है।"
+    },
+    "pt": {
+      "name": "Pausar tudo",
+      "description": "Pausa de uma vez o que está tocando no PC e na TV."
+    },
+    "ru": {
+      "name": "Всё на паузу",
+      "description": "Ставит на паузу то, что играет на ПК и на телевизоре, одним нажатием."
+    },
+    "zh": {
+      "name": "全部暂停",
+      "description": "一次性暂停电脑和电视上正在播放的内容。"
+    }
+  }
+}

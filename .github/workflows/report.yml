@@ -1,0 +1,68 @@
+# Reports finished CI runs and closed PRs to Supabase. Runs main's workflow and tools only:
+# it never checks out or runs the submission. The script file is fetched from the API as data,
+# and artifacts (untrusted) are only parsed as JSON, outside the workspace.
+name: Report
+on:
+  workflow_run:
+    workflows: ["Script CI", "PR closed"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  id-token: write
+jobs:
+  report:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == 'anypad-scripts/scripts-submissions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      UPSTREAM: ${{ github.repository }}
+      FORK: anypad-scripts/scripts-submissions
+      RUN_NAME: ${{ github.event.workflow_run.name }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      FUNCTIONS_URL: ${{ vars.SUPABASE_FUNCTIONS_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out main (trusted tools only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Download the run's artifacts (data only)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/artifacts
+      - name: Fetch the PR, its files and the script as data
+        shell: bash
+        run: |
+          set -euo pipefail
+          A="$RUNNER_TEMP/artifacts"; D="$RUNNER_TEMP/pr"; mkdir -p "$D/content"
+          PR=$(jq -r '.prNumber' "$A/static-results/pr.json" 2>/dev/null || jq -r '.prNumber' "$A/pr-closed/pr.json")
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "no PR number in the artifacts"; exit 1; }
+          gh api "repos/$UPSTREAM/pulls/$PR" > "$D/pr.json"
+          gh api --paginate "repos/$UPSTREAM/pulls/$PR/files" | jq -s '{files: add}' > "$D/files.json"
+          jq -r '.files[] | select(.status != "removed") | .filename' "$D/files.json" \
+            | { grep -E '^scripts/[0-9a-f-]{36}/script\.anyscript\.json$' || true; } \
+            | while read -r f; do
+                mkdir -p "$D/content/$(dirname "$f")"
+                gh api -H "Accept: application/vnd.github.raw" "repos/$FORK/contents/$f?ref=$HEAD_SHA" > "$D/content/$f"
+              done
+      - name: Build the report with main's tools
+        shell: pwsh
+        run: |
+          $event = if ($env:RUN_NAME -eq 'PR closed') { 'closed' } else { 'checked' }
+          ./tools/New-CiReport.ps1 -Event $event -PrFile "$env:RUNNER_TEMP/pr/pr.json" -FilesFile "$env:RUNNER_TEMP/pr/files.json" `
+            -ContentDir "$env:RUNNER_TEMP/pr/content" -ArtifactsDir "$env:RUNNER_TEMP/artifacts" -ForkRepo $env:FORK `
+            -HeadSha $env:HEAD_SHA -RunUrl $env:RUN_URL -OutFile "$env:RUNNER_TEMP/report.json"
+      - name: Send it to Supabase with an OIDC token
+        shell: bash
+        run: |
+          set -euo pipefail
+          if jq -e '.skip' "$RUNNER_TEMP/report.json" > /dev/null; then jq -r '.skip' "$RUNNER_TEMP/report.json"; exit 0; fi
+          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=anypad-script-ci" | jq -r '.value')
+          curl -sSf -X POST "$FUNCTIONS_URL/script-ci-report" -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/json" --data-binary "@$RUNNER_TEMP/report.json"

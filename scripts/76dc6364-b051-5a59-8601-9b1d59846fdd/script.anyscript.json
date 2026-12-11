@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Who used my mic or camera?",
+  "description": "Lists the apps that used the microphone, camera or location, and when. Reads Windows' own record and changes nothing.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "$ErrorActionPreference = 'SilentlyContinue'\n$base = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore'\nfunction Show($cap, $title) {\n  $rows = foreach ($k in @(Get-ChildItem \"$base\\$cap\") + @(Get-ChildItem \"$base\\$cap\\NonPackaged\")) {\n    if ($k.PSChildName -eq 'NonPackaged') { continue }\n    $start = [long]($k.GetValue('LastUsedTimeStart'))\n    $stop = [long]($k.GetValue('LastUsedTimeStop'))\n    if ($start -le 0) { continue }\n    $name = $k.PSChildName\n    if ($name -like '*#*') { $name = [IO.Path]::GetFileNameWithoutExtension(($name -split '#')[-1]) }\n    else { $name = ($name -split '_')[0] }\n    [pscustomobject]@{ Name = $name; When = [DateTime]::FromFileTime($start); Now = ($stop -eq 0 -and [bool](Get-Process -Name $name -ErrorAction SilentlyContinue)) }\n  }\n  $title\n  if (-not $rows) { '  nothing recorded'; return }\n  $rows = $rows | Group-Object Name | ForEach-Object { $_.Group | Sort-Object Now, When -Descending | Select-Object -First 1 }\n  $rows | Sort-Object Now, When -Descending | Select-Object -First 8 | ForEach-Object {\n    if ($_.Now) { '  NOW      {0}' -f $_.Name } else { '  {0:yyyy-MM-dd HH:mm}  {1}' -f $_.When, $_.Name }\n  }\n}\nShow 'microphone' 'Microphone'\n''\nShow 'webcam' 'Camera'\n''\nShow 'location' 'Location'"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "מי השתמש במיקרופון או במצלמה?",
+      "description": "מציג אילו אפליקציות השתמשו במיקרופון, במצלמה או במיקום, ומתי. קורא את הרישום של Windows עצמו ולא משנה כלום."
+    },
+    "ar": {
+      "name": "من استخدم الميكروفون أو الكاميرا؟",
+      "description": "يعرض التطبيقات التي استخدمت الميكروفون أو الكاميرا أو الموقع ومتى. يقرأ سجل Windows نفسه ولا يغيّر شيئًا."
+    },
+    "de": {
+      "name": "Wer hat Mikro oder Kamera benutzt?",
+      "description": "Listet die Apps, die Mikrofon, Kamera oder Standort benutzt haben, und wann. Liest das Protokoll von Windows und ändert nichts."
+    },
+    "es": {
+      "name": "¿Quién usó mi micro o cámara?",
+      "description": "Muestra las apps que usaron el micrófono, la cámara o la ubicación, y cuándo. Lee el propio registro de Windows y no cambia nada."
+    },
+    "fr": {
+      "name": "Qui a utilisé mon micro ou ma caméra ?",
+      "description": "Liste les applis qui ont utilisé le micro, la caméra ou la localisation, et quand. Lit le propre registre de Windows et ne change rien."
+    },
+    "hi": {
+      "name": "मेरा माइक या कैमरा किसने इस्तेमाल किया?",
+      "description": "उन ऐप की सूची देता है जिन्होंने माइक्रोफ़ोन, कैमरा या लोकेशन इस्तेमाल की, और कब। Windows का अपना रिकॉर्ड पढ़ता है और कुछ नहीं बदलता।"
+    },
+    "pt": {
+      "name": "Quem usou meu microfone ou câmera?",
+      "description": "Lista os apps que usaram o microfone, a câmera ou a localização, e quando. Lê o próprio registro do Windows e não muda nada."
+    },
+    "ru": {
+      "name": "Кто включал микрофон или камеру?",
+      "description": "Показывает, какие приложения и когда использовали микрофон, камеру или геолокацию. Читает записи самой Windows и ничего не меняет."
+    },
+    "zh": {
+      "name": "谁用过我的麦克风或摄像头？",
+      "description": "列出使用过麦克风、摄像头或位置的应用及时间。只读取 Windows 自己的记录，不做任何更改。"
+    }
+  }
+}

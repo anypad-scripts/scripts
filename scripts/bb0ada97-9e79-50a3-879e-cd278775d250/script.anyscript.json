@@ -1,0 +1,59 @@
+{
+  "formatVersion": 1,
+  "name": "Goodnight",
+  "description": "Turns the TV off and puts the PC to sleep.",
+  "steps": [
+    {
+      "on": "tv",
+      "do": "power",
+      "value": "off",
+      "optional": true
+    },
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Puts the PC to sleep. A PC with Modern Standby may refuse a sleep command; then the screen goes off instead.\nAdd-Type -TypeDefinition @'\nusing System;\nusing System.Runtime.InteropServices;\npublic static class AnyPadPower {\n  [StructLayout(LayoutKind.Sequential, Pack = 4)]\n  struct TokenPrivilege { public int Count; public long Luid; public int Attributes; }\n  [DllImport(\"advapi32.dll\", SetLastError = true)] static extern bool OpenProcessToken(IntPtr process, int access, out IntPtr token);\n  [DllImport(\"advapi32.dll\", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string system, string name, out long luid);\n  [DllImport(\"advapi32.dll\", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TokenPrivilege state, int length, IntPtr previous, IntPtr returnLength);\n  [DllImport(\"kernel32.dll\")] static extern IntPtr GetCurrentProcess();\n  [DllImport(\"kernel32.dll\")] static extern bool CloseHandle(IntPtr handle);\n  [DllImport(\"powrprof.dll\", SetLastError = true)] [return: MarshalAs(UnmanagedType.U1)]\n  static extern bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force, [MarshalAs(UnmanagedType.U1)] bool wakeupEventsDisabled);\n  [DllImport(\"user32.dll\")] static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);\n\n  // Sleeping needs SeShutdownPrivilege, which a normal user has but switched off.\n  public static bool EnableShutdownPrivilege() {\n    IntPtr token;\n    if (!OpenProcessToken(GetCurrentProcess(), 0x28, out token)) return false; // ADJUST_PRIVILEGES | QUERY\n    try {\n      var p = new TokenPrivilege { Count = 1, Attributes = 2 }; // SE_PRIVILEGE_ENABLED\n      if (!LookupPrivilegeValue(null, \"SeShutdownPrivilege\", out p.Luid)) return false;\n      return AdjustTokenPrivileges(token, false, ref p, 0, IntPtr.Zero, IntPtr.Zero) && Marshal.GetLastWin32Error() == 0;\n    } finally { CloseHandle(token); }\n  }\n  public static bool Sleep() { return SetSuspendState(false, false, false); }\n  // WM_SYSCOMMAND / SC_MONITORPOWER, 2 = the display is being shut off.\n  public static void ScreenOff() { PostMessage((IntPtr)0xFFFF, 0x0112, (IntPtr)0xF170, (IntPtr)2); }\n}\n'@\nif (-not [AnyPadPower]::EnableShutdownPrivilege()) { 'Windows did not let this account put the PC to sleep.'; exit 1 }\nif (-not [AnyPadPower]::Sleep()) {\n  [AnyPadPower]::ScreenOff()\n  'This PC did not take the sleep command (common with Modern Standby). The screen was turned off instead.'\n  exit 0\n}\n'Good morning: the PC slept and is awake again.'",
+      "optional": true,
+      "timeoutSec": 20,
+      "hint": "The PC may already be asleep, or it does not allow sleep from apps."
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "לילה טוב",
+      "description": "מכבה את הטלוויזיה ומכניס את המחשב למצב שינה."
+    },
+    "ar": {
+      "name": "تصبح على خير",
+      "description": "يطفئ التلفزيون ويضع الكمبيوتر في وضع السكون."
+    },
+    "de": {
+      "name": "Gute Nacht",
+      "description": "Schaltet den Fernseher aus und versetzt den PC in den Energiesparmodus."
+    },
+    "es": {
+      "name": "Buenas noches",
+      "description": "Apaga la tele y pone el PC en suspensión."
+    },
+    "fr": {
+      "name": "Bonne nuit",
+      "description": "Éteint la télé et met le PC en veille."
+    },
+    "hi": {
+      "name": "शुभ रात्रि",
+      "description": "टीवी बंद करता है और कंप्यूटर को स्लीप में डालता है।"
+    },
+    "pt": {
+      "name": "Boa noite",
+      "description": "Desliga a TV e coloca o PC em suspensão."
+    },
+    "ru": {
+      "name": "Спокойной ночи",
+      "description": "Выключает телевизор и переводит ПК в спящий режим."
+    },
+    "zh": {
+      "name": "晚安",
+      "description": "关闭电视，并让电脑进入睡眠。"
+    }
+  }
+}

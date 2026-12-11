@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Move all windows to the main screen",
+  "description": "Brings every window from other screens, or lost off-screen, back to the main screen. Handy after unplugging the TV.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Brings every window that is on another screen, or lost off-screen, to the main screen.\n# Maximized and minimized windows keep that state; they just come back on the main screen.\nAdd-Type -TypeDefinition @'\nusing System;\nusing System.Collections.Generic;\nusing System.Runtime.InteropServices;\nusing System.Text;\npublic static class AnyPadWindows {\n  delegate bool EnumProc(IntPtr window, IntPtr param);\n  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }\n  [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }\n  [StructLayout(LayoutKind.Sequential)] struct PLACEMENT { public int Length, Flags, ShowCmd; public POINT Min, Max; public RECT Normal; }\n  [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int Size; public RECT Monitor, Work; public int Flags; }\n  [DllImport(\"user32.dll\")] static extern bool EnumWindows(EnumProc callback, IntPtr param);\n  [DllImport(\"user32.dll\")] static extern bool IsWindowVisible(IntPtr window);\n  [DllImport(\"user32.dll\")] static extern IntPtr GetWindow(IntPtr window, uint cmd);\n  [DllImport(\"user32.dll\", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int max);\n  [DllImport(\"user32.dll\", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int max);\n  [DllImport(\"user32.dll\")] static extern int GetWindowLong(IntPtr window, int index);\n  [DllImport(\"dwmapi.dll\")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);\n  [DllImport(\"user32.dll\")] static extern bool GetWindowPlacement(IntPtr window, ref PLACEMENT placement);\n  [DllImport(\"user32.dll\", SetLastError = true)] static extern bool SetWindowPlacement(IntPtr window, ref PLACEMENT placement);\n  [DllImport(\"user32.dll\")] static extern IntPtr MonitorFromRect(ref RECT rect, uint flags);\n  [DllImport(\"user32.dll\")] static extern IntPtr MonitorFromPoint(POINT point, uint flags);\n  [DllImport(\"user32.dll\")] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);\n  [DllImport(\"user32.dll\")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);\n\n  static readonly HashSet<string> Shell = new HashSet<string> { \"Progman\", \"WorkerW\", \"Shell_TrayWnd\", \"Shell_SecondaryTrayWnd\" };\n\n  // Returns the titles of the windows moved (or, with apply = false, that would be moved).\n  // Titles starting with \"!\" could not be moved (usually a window running as administrator).\n  public static List<string> Run(bool apply) {\n    SetThreadDpiAwarenessContext((IntPtr)(-4)); // per-monitor v2: real pixels on every screen\n    var primary = MonitorFromPoint(new POINT(), 1); // MONITOR_DEFAULTTOPRIMARY\n    var info = new MONITORINFO { Size = Marshal.SizeOf(typeof(MONITORINFO)) };\n    GetMonitorInfo(primary, ref info);\n    var work = info.Work;\n    int workW = work.Right - work.Left, workH = work.Bottom - work.Top;\n    var result = new List<string>();\n    int n = 0;\n    EnumWindows((w, _) => {\n      if (!IsWindowVisible(w) || GetWindow(w, 4) != IntPtr.Zero) return true; // hidden or owned (dialogs move with their owner)\n      if ((GetWindowLong(w, -20) & 0x80) != 0) return true; // WS_EX_TOOLWINDOW\n      int cloaked;\n      if (DwmGetWindowAttribute(w, 14, out cloaked, 4) == 0 && cloaked != 0) return true; // on another virtual desktop, or a hidden UWP frame\n      var cls = new StringBuilder(256); GetClassName(w, cls, 256);\n      if (Shell.Contains(cls.ToString())) return true;\n      var title = new StringBuilder(512); GetWindowText(w, title, 512);\n      if (title.Length == 0) return true;\n      var p = new PLACEMENT { Length = Marshal.SizeOf(typeof(PLACEMENT)) };\n      if (!GetWindowPlacement(w, ref p)) return true;\n      // The normal rectangle is in workspace coordinates: relative to the main screen's work area.\n      var r = new RECT { Left = p.Normal.Left + work.Left, Top = p.Normal.Top + work.Top, Right = p.Normal.Right + work.Left, Bottom = p.Normal.Bottom + work.Top };\n      if (MonitorFromRect(ref r, 0) == primary) return true; // already on the main screen (0 = MONITOR_DEFAULTTONULL)\n      int width = Math.Min(r.Right - r.Left, workW), height = Math.Min(r.Bottom - r.Top, workH);\n      int x = Math.Max(0, Math.Min((workW - width) / 2 + 32 * (n % 8) - 112, workW - width));\n      int y = Math.Max(0, Math.Min((workH - height) / 2 + 32 * (n % 8) - 112, workH - height));\n      n++;\n      p.Normal = new RECT { Left = x, Top = y, Right = x + width, Bottom = y + height };\n      p.Flags = 0;\n      bool ok = !apply || SetWindowPlacement(w, ref p);\n      result.Add((ok ? \"\" : \"!\") + title.ToString());\n      return true;\n    }, IntPtr.Zero);\n    return result;\n  }\n}\n'@\n$all = [AnyPadWindows]::Run($true)\n$moved = @($all | Where-Object { -not $_.StartsWith('!') })\n$failed = @($all | Where-Object { $_.StartsWith('!') } | ForEach-Object { $_.Substring(1) })\nif (-not $all) { 'Every window is already on the main screen.'; exit 0 }\nif ($moved) { \"Moved to the main screen ($($moved.Count)):\"; $moved | ForEach-Object { \"  $_\" } }\nif ($failed) { \"Could not move (running as administrator?):\"; $failed | ForEach-Object { \"  $_\" } }"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "העבר את כל החלונות למסך הראשי",
+      "description": "מחזיר למסך הראשי כל חלון שנמצא במסכים אחרים או שהלך לאיבוד מחוץ למסך. שימושי אחרי ניתוק הטלוויזיה."
+    },
+    "ar": {
+      "name": "انقل كل النوافذ إلى الشاشة الرئيسية",
+      "description": "يعيد إلى الشاشة الرئيسية كل نافذة على الشاشات الأخرى أو ضائعة خارج الشاشة. مفيد بعد فصل التلفزيون."
+    },
+    "de": {
+      "name": "Alle Fenster auf den Hauptbildschirm",
+      "description": "Holt jedes Fenster von anderen Bildschirmen oder von außerhalb des sichtbaren Bereichs auf den Hauptbildschirm zurück. Praktisch nach dem Abstecken des Fernsehers."
+    },
+    "es": {
+      "name": "Mover todas las ventanas a la pantalla principal",
+      "description": "Trae a la pantalla principal cada ventana que esté en otras pantallas o perdida fuera de la vista. Útil después de desconectar la tele."
+    },
+    "fr": {
+      "name": "Toutes les fenêtres sur l'écran principal",
+      "description": "Ramène sur l'écran principal chaque fenêtre qui est sur un autre écran ou perdue hors de l'écran. Pratique après avoir débranché la télé."
+    },
+    "hi": {
+      "name": "सारी विंडो मुख्य स्क्रीन पर लाएँ",
+      "description": "दूसरी स्क्रीनों पर या स्क्रीन से बाहर खोई हर विंडो को मुख्य स्क्रीन पर वापस लाता है। टीवी हटाने के बाद काम आता है।"
+    },
+    "pt": {
+      "name": "Mover todas as janelas para a tela principal",
+      "description": "Traz para a tela principal toda janela que está em outras telas ou perdida fora da tela. Útil depois de desconectar a TV."
+    },
+    "ru": {
+      "name": "Все окна на основной экран",
+      "description": "Возвращает на основной экран все окна с других экранов или потерявшиеся за его пределами. Удобно после отключения телевизора."
+    },
+    "zh": {
+      "name": "把所有窗口移到主屏幕",
+      "description": "把其他屏幕上或跑到屏幕外的窗口全部移回主屏幕。拔掉电视后很实用。"
+    }
+  }
+}

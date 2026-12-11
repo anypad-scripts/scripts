@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Screen off now",
+  "description": "Turns the PC's screen off without sleeping, so downloads and music keep going. Move the mouse to turn it back on.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Same as the screen timing out: the PC keeps running, downloads and music go on.\n# Moving the mouse or pressing a key turns the screen back on.\nAdd-Type -Namespace AnyPad -Name Display -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);'\nStart-Sleep -Milliseconds 500\n# WM_SYSCOMMAND to every top-level window: SC_MONITORPOWER, 2 = the display is being shut off.\nif (-not [AnyPad.Display]::PostMessage([IntPtr]0xFFFF, 0x0112, [IntPtr]0xF170, [IntPtr]2)) { 'Windows did not take the request.'; exit 1 }\n'The screen is off. Move the mouse to turn it back on.'"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "כבה מסך עכשיו",
+      "description": "מכבה את מסך המחשב בלי מצב שינה, כך שהורדות ומוזיקה ממשיכות. הזזת העכבר מדליקה אותו שוב."
+    },
+    "ar": {
+      "name": "أطفئ الشاشة الآن",
+      "description": "يطفئ شاشة الكمبيوتر دون سكون، فتستمر التنزيلات والموسيقى. حرّك الفأرة لتشغيلها من جديد."
+    },
+    "de": {
+      "name": "Bildschirm jetzt aus",
+      "description": "Schaltet den Bildschirm des PCs aus, ohne ihn schlafen zu legen, sodass Downloads und Musik weiterlaufen. Maus bewegen schaltet ihn wieder ein."
+    },
+    "es": {
+      "name": "Apagar la pantalla ya",
+      "description": "Apaga la pantalla del PC sin suspenderlo, así las descargas y la música siguen. Mueve el ratón para encenderla de nuevo."
+    },
+    "fr": {
+      "name": "Éteindre l'écran maintenant",
+      "description": "Éteint l'écran du PC sans le mettre en veille : les téléchargements et la musique continuent. Bougez la souris pour le rallumer."
+    },
+    "hi": {
+      "name": "अभी स्क्रीन बंद",
+      "description": "कंप्यूटर को स्लीप किए बिना उसकी स्क्रीन बंद करता है, ताकि डाउनलोड और संगीत चलते रहें। स्क्रीन वापस चालू करने के लिए माउस हिलाएँ।"
+    },
+    "pt": {
+      "name": "Desligar a tela agora",
+      "description": "Desliga a tela do PC sem suspender, então downloads e música continuam. Mexa o mouse para ligar de novo."
+    },
+    "ru": {
+      "name": "Выключить экран сейчас",
+      "description": "Выключает экран ПК без перехода в сон, поэтому загрузки и музыка продолжаются. Пошевелите мышью, чтобы включить его снова."
+    },
+    "zh": {
+      "name": "立即关闭屏幕",
+      "description": "只关闭电脑屏幕而不睡眠，下载和音乐继续进行。移动鼠标即可重新点亮。"
+    }
+  }
+}

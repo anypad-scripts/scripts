@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "name": "Movie night",
+  "description": "Turns on the TV, wakes the PC, switches the TV to the PC's HDMI input, opens your movie app and sets the TV volume.",
+  "params": [
+    {
+      "key": "hdmi",
+      "label": "PC's HDMI input",
+      "type": "choice",
+      "options": [
+        "HDMI 1",
+        "HDMI 2",
+        "HDMI 3",
+        "HDMI 4"
+      ],
+      "default": "HDMI 2"
+    },
+    {
+      "key": "app",
+      "label": "App on the PC",
+      "type": "app",
+      "default": "Netflix"
+    },
+    {
+      "key": "volume",
+      "label": "TV volume",
+      "type": "choice",
+      "options": [
+        "10",
+        "15",
+        "20",
+        "25",
+        "30",
+        "40"
+      ],
+      "default": "20"
+    }
+  ],
+  "steps": [
+    {
+      "on": "tv",
+      "do": "wake"
+    },
+    {
+      "on": "pc",
+      "do": "wake"
+    },
+    {
+      "on": "tv",
+      "do": "input",
+      "value": "{{hdmi}}",
+      "hint": "Pick the HDMI input the PC is plugged into in the script's settings."
+    },
+    {
+      "on": "pc",
+      "do": "openApp",
+      "app": "{{app}}",
+      "hint": "Pick an app that is installed on this PC in the script's settings."
+    },
+    {
+      "on": "tv",
+      "do": "volume",
+      "value": "{{volume}}",
+      "optional": true
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "ערב סרט",
+      "description": "מדליק את הטלוויזיה, מעיר את המחשב, מעביר את הטלוויזיה לכניסת ה-HDMI של המחשב, פותח את אפליקציית הסרטים ומכוון את עוצמת הקול של הטלוויזיה.",
+      "params": {
+        "hdmi": "כניסת ה-HDMI של המחשב",
+        "app": "אפליקציה במחשב",
+        "volume": "עוצמת קול בטלוויזיה"
+      }
+    },
+    "ar": {
+      "name": "ليلة فيلم",
+      "description": "يشغّل التلفزيون ويوقظ الكمبيوتر ويحوّل التلفزيون إلى مدخل HDMI الخاص بالكمبيوتر ويفتح تطبيق الأفلام ويضبط صوت التلفزيون.",
+      "params": {
+        "hdmi": "مدخل HDMI للكمبيوتر",
+        "app": "التطبيق على الكمبيوتر",
+        "volume": "صوت التلفزيون"
+      }
+    },
+    "de": {
+      "name": "Filmabend",
+      "description": "Schaltet den Fernseher ein, weckt den PC, stellt den Fernseher auf den HDMI-Eingang des PCs, öffnet deine Film-App und stellt die Lautstärke des Fernsehers ein.",
+      "params": {
+        "hdmi": "HDMI-Eingang des PCs",
+        "app": "App auf dem PC",
+        "volume": "Lautstärke des Fernsehers"
+      }
+    },
+    "es": {
+      "name": "Noche de cine",
+      "description": "Enciende la tele, despierta el PC, pone la tele en la entrada HDMI del PC, abre tu app de películas y ajusta el volumen de la tele.",
+      "params": {
+        "hdmi": "Entrada HDMI del PC",
+        "app": "App en el PC",
+        "volume": "Volumen de la tele"
+      }
+    },
+    "fr": {
+      "name": "Soirée film",
+      "description": "Allume la télé, réveille le PC, passe la télé sur l'entrée HDMI du PC, ouvre votre appli de films et règle le volume de la télé.",
+      "params": {
+        "hdmi": "Entrée HDMI du PC",
+        "app": "Appli sur le PC",
+        "volume": "Volume de la télé"
+      }
+    },
+    "hi": {
+      "name": "मूवी नाइट",
+      "description": "टीवी चालू करता है, कंप्यूटर को जगाता है, टीवी को कंप्यूटर के HDMI इनपुट पर लाता है, आपका मूवी ऐप खोलता है और टीवी की आवाज़ सेट करता है।",
+      "params": {
+        "hdmi": "कंप्यूटर का HDMI इनपुट",
+        "app": "कंप्यूटर पर ऐप",
+        "volume": "टीवी की आवाज़"
+      }
+    },
+    "pt": {
+      "name": "Noite de cinema",
+      "description": "Liga a TV, acorda o PC, muda a TV para a entrada HDMI do PC, abre o seu app de filmes e ajusta o volume da TV.",
+      "params": {
+        "hdmi": "Entrada HDMI do PC",
+        "app": "App no PC",
+        "volume": "Volume da TV"
+      }
+    },
+    "ru": {
+      "name": "Вечер кино",
+      "description": "Включает телевизор, будит ПК, переключает телевизор на HDMI-вход ПК, открывает приложение для фильмов и выставляет громкость телевизора.",
+      "params": {
+        "hdmi": "HDMI-вход ПК",
+        "app": "Приложение на ПК",
+        "volume": "Громкость телевизора"
+      }
+    },
+    "zh": {
+      "name": "电影之夜",
+      "description": "打开电视、唤醒电脑、把电视切到电脑的 HDMI 输入、打开你的观影应用并设置电视音量。",
+      "params": {
+        "hdmi": "电脑的 HDMI 输入",
+        "app": "电脑上的应用",
+        "volume": "电视音量"
+      }
+    }
+  }
+}

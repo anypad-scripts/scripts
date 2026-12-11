@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Close a frozen game",
+  "description": "Closes the app in front only if Windows says it stopped responding, then puts the screen resolution back.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "# Closes the app in front only if Windows says it stopped responding, then puts the desktop resolution back.\nAdd-Type -TypeDefinition @'\nusing System;\nusing System.Runtime.InteropServices;\npublic static class AnyPadFront {\n  [DllImport(\"user32.dll\")] static extern IntPtr GetForegroundWindow();\n  [DllImport(\"user32.dll\")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);\n  [DllImport(\"user32.dll\")] static extern bool IsHungAppWindow(IntPtr h);\n  [DllImport(\"user32.dll\")] static extern int ChangeDisplaySettingsW(IntPtr mode, uint flags);\n  public static uint Pid(out bool hung) { var h = GetForegroundWindow(); uint pid; GetWindowThreadProcessId(h, out pid); hung = IsHungAppWindow(h); return pid; }\n  public static int ResetDisplay() { return ChangeDisplaySettingsW(IntPtr.Zero, 0); }\n}\n'@\n$hung = $false\n$procId = [AnyPadFront]::Pid([ref]$hung)\n$p = Get-Process -Id $procId -ErrorAction SilentlyContinue\n$skip = 'explorer', 'AnyPadHost', 'dwm', 'ShellExperienceHost', 'StartMenuExperienceHost', 'SearchHost', 'LockApp'\nif (-not $p -or $skip -contains $p.ProcessName) {\n  'No app is in front.'\n} elseif (-not $hung -and $p.Responding) {\n  '{0} is responding, so it was left open.' -f $p.ProcessName\n} else {\n  $name = $p.ProcessName\n  try {\n    Stop-Process -Id $p.Id -Force -ErrorAction Stop\n    $p.WaitForExit(5000) | Out-Null\n    'Closed {0}.' -f $name\n  } catch {\n    '{0} could not be closed (it may run as administrator).' -f $name\n    exit 1\n  }\n}\nif ([AnyPadFront]::ResetDisplay() -eq 0) { 'Desktop resolution restored.' }"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "סגירת משחק תקוע",
+      "description": "סוגר את האפליקציה שבחזית רק אם Windows מדווח שהיא הפסיקה להגיב, ואז מחזיר את רזולוציית המסך."
+    },
+    "ar": {
+      "name": "إغلاق لعبة متجمدة",
+      "description": "يغلق التطبيق الظاهر في المقدمة فقط إذا قال Windows إنه توقف عن الاستجابة، ثم يعيد دقة الشاشة."
+    },
+    "de": {
+      "name": "Eingefrorenes Spiel schließen",
+      "description": "Schließt die App im Vordergrund nur, wenn Windows meldet, dass sie nicht mehr reagiert, und stellt dann die Bildschirmauflösung wieder her."
+    },
+    "es": {
+      "name": "Cerrar un juego colgado",
+      "description": "Cierra la app en primer plano solo si Windows dice que dejó de responder y luego restaura la resolución de pantalla."
+    },
+    "fr": {
+      "name": "Fermer un jeu figé",
+      "description": "Ferme l'appli au premier plan seulement si Windows indique qu'elle ne répond plus, puis remet la résolution d'écran."
+    },
+    "hi": {
+      "name": "अटका हुआ गेम बंद करें",
+      "description": "सामने वाला ऐप तभी बंद करता है जब Windows बताए कि उसने जवाब देना बंद कर दिया है, फिर स्क्रीन रिज़ॉल्यूशन वापस करता है।"
+    },
+    "pt": {
+      "name": "Fechar um jogo travado",
+      "description": "Fecha o app em primeiro plano só se o Windows disser que ele parou de responder e depois restaura a resolução da tela."
+    },
+    "ru": {
+      "name": "Закрыть зависшую игру",
+      "description": "Закрывает приложение на переднем плане, только если Windows сообщает, что оно не отвечает, затем возвращает разрешение экрана."
+    },
+    "zh": {
+      "name": "关闭卡死的游戏",
+      "description": "仅当 Windows 显示最前面的应用已无响应时才关闭它，然后恢复屏幕分辨率。"
+    }
+  }
+}

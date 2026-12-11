@@ -1,0 +1,105 @@
+{
+  "formatVersion": 1,
+  "name": "Fix a laggy app on Android TV",
+  "description": "Closes the app, clears the TV's cached files (not your logins or settings) and opens the app again. Needs advanced mode (ADB) on the TV.",
+  "params": [
+    {
+      "key": "app",
+      "label": "App",
+      "type": "choice",
+      "default": "com.google.android.youtube.tv",
+      "options": [
+        "com.google.android.youtube.tv",
+        "com.netflix.ninja",
+        "com.amazon.amazonvideo.livingroom",
+        "com.disney.disneyplus",
+        "com.apple.atve.androidtv.appletv",
+        "com.spotify.tv.android"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "on": "tv",
+      "do": "adb",
+      "cmd": "am force-stop {{app}}"
+    },
+    {
+      "on": "tv",
+      "do": "adb",
+      "cmd": "pm trim-caches 999G",
+      "hint": "Older Android TV versions may not have this command; the app was still restarted.",
+      "optional": true
+    },
+    {
+      "on": "tv",
+      "do": "openApp",
+      "app": "{{app}}"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "תיקון אפליקציה איטית ב-Android TV",
+      "description": "סוגר את האפליקציה, מנקה את קובצי המטמון של הטלוויזיה (לא את ההתחברויות או ההגדרות) ופותח את האפליקציה מחדש. דורש מצב מתקדם (ADB) בטלוויזיה.",
+      "params": {
+        "app": "אפליקציה"
+      }
+    },
+    "ar": {
+      "name": "إصلاح تطبيق بطيء على Android TV",
+      "description": "يغلق التطبيق ويمسح الملفات المؤقتة على التلفزيون (دون تسجيلات الدخول أو الإعدادات) ثم يفتح التطبيق من جديد. يحتاج إلى الوضع المتقدم (ADB) على التلفزيون.",
+      "params": {
+        "app": "التطبيق"
+      }
+    },
+    "de": {
+      "name": "Langsame App auf Android TV reparieren",
+      "description": "Schließt die App, leert den Cache des Fernsehers (nicht deine Anmeldungen oder Einstellungen) und öffnet die App neu. Braucht den erweiterten Modus (ADB) am Fernseher.",
+      "params": {
+        "app": "App"
+      }
+    },
+    "es": {
+      "name": "Arreglar una app lenta en Android TV",
+      "description": "Cierra la app, borra la caché de la tele (no tus inicios de sesión ni ajustes) y vuelve a abrir la app. Necesita el modo avanzado (ADB) en la tele.",
+      "params": {
+        "app": "App"
+      }
+    },
+    "fr": {
+      "name": "Réparer une appli lente sur Android TV",
+      "description": "Ferme l'appli, vide le cache de la télé (pas vos connexions ni vos réglages) et rouvre l'appli. Nécessite le mode avancé (ADB) sur la télé.",
+      "params": {
+        "app": "Appli"
+      }
+    },
+    "hi": {
+      "name": "Android TV पर धीमा ऐप ठीक करें",
+      "description": "ऐप बंद करता है, टीवी की कैश फ़ाइलें साफ़ करता है (आपके लॉगिन या सेटिंग्स नहीं) और ऐप फिर से खोलता है। टीवी पर एडवांस्ड मोड (ADB) चाहिए।",
+      "params": {
+        "app": "ऐप"
+      }
+    },
+    "pt": {
+      "name": "Consertar um app lento na Android TV",
+      "description": "Fecha o app, limpa o cache da TV (não seus logins nem configurações) e abre o app de novo. Precisa do modo avançado (ADB) na TV.",
+      "params": {
+        "app": "App"
+      }
+    },
+    "ru": {
+      "name": "Починить тормозящее приложение на Android TV",
+      "description": "Закрывает приложение, очищает кеш телевизора (не ваши входы и настройки) и снова открывает приложение. Нужен расширенный режим (ADB) на телевизоре.",
+      "params": {
+        "app": "Приложение"
+      }
+    },
+    "zh": {
+      "name": "修复 Android TV 上卡顿的应用",
+      "description": "关闭应用、清除电视的缓存文件（不会清除登录或设置），然后重新打开应用。需要在电视上开启高级模式（ADB）。",
+      "params": {
+        "app": "应用"
+      }
+    }
+  }
+}

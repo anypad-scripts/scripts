@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "name": "Desk mode",
+  "description": "Moves the picture back to the PC screen and closes Steam Big Picture. Also the way back if the TV stays black.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "if (Get-Process steam -ErrorAction SilentlyContinue) { Start-Process 'steam://close/bigpicture'; Start-Sleep -Seconds 2 }\nDisplaySwitch.exe /internal\n'Back on the PC screen.'",
+      "timeoutSec": 20
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "מצב שולחן",
+      "description": "מחזיר את התמונה למסך המחשב וסוגר את Steam Big Picture. זו גם הדרך חזרה אם הטלוויזיה נשארת שחורה."
+    },
+    "ar": {
+      "name": "وضع المكتب",
+      "description": "يعيد الصورة إلى شاشة الكمبيوتر ويغلق Steam Big Picture. وهو أيضًا طريق العودة إذا بقي التلفزيون أسود."
+    },
+    "de": {
+      "name": "Schreibtisch-Modus",
+      "description": "Holt das Bild zurück auf den PC-Bildschirm und schließt Steam Big Picture. Auch der Weg zurück, wenn der Fernseher schwarz bleibt."
+    },
+    "es": {
+      "name": "Modo escritorio",
+      "description": "Devuelve la imagen a la pantalla del PC y cierra Steam Big Picture. También sirve para volver si la tele se queda en negro."
+    },
+    "fr": {
+      "name": "Mode bureau",
+      "description": "Remet l'image sur l'écran du PC et ferme Steam Big Picture. C'est aussi le moyen de revenir si la télé reste noire."
+    },
+    "hi": {
+      "name": "डेस्क मोड",
+      "description": "तस्वीर को वापस कंप्यूटर की स्क्रीन पर लाता है और Steam Big Picture बंद करता है। अगर टीवी काला रह जाए तो वापसी का रास्ता भी यही है।"
+    },
+    "pt": {
+      "name": "Modo mesa",
+      "description": "Volta a imagem para a tela do PC e fecha o Steam Big Picture. Também é o caminho de volta se a TV ficar preta."
+    },
+    "ru": {
+      "name": "Режим стола",
+      "description": "Возвращает изображение на экран ПК и закрывает Steam Big Picture. Это и способ вернуться, если телевизор остался чёрным."
+    },
+    "zh": {
+      "name": "桌面模式",
+      "description": "把画面切回电脑屏幕并关闭 Steam Big Picture。电视黑屏时也可以用它切回来。"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "name": "Why is my PC slow?",
+  "description": "Shows the apps using the most CPU and memory, free disk space, startup apps and whether a restart is waiting for updates.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "$ErrorActionPreference = 'SilentlyContinue'\n$cores = [Environment]::ProcessorCount\n$a = Get-Process | Select-Object Id, ProcessName, CPU\nStart-Sleep -Seconds 2\n$b = Get-Process | Select-Object Id, ProcessName, CPU, WorkingSet64\n$prev = @{}; foreach ($p in $a) { $prev[$p.Id] = $p.CPU }\n$cpu = foreach ($p in $b) {\n  if ($prev.ContainsKey($p.Id) -and $p.CPU -ne $null) {\n    [pscustomobject]@{ Name = $p.ProcessName; Pct = (($p.CPU - $prev[$p.Id]) / 2 / $cores * 100) }\n  }\n}\n'CPU'\n$cpu | Group-Object Name | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Pct = ($_.Group | Measure-Object Pct -Sum).Sum } } |\n  Sort-Object Pct -Descending | Select-Object -First 5 | ForEach-Object { '  {0,5:N1}%  {1}' -f $_.Pct, $_.Name }\n''\n$os = Get-CimInstance Win32_OperatingSystem\n$used = ($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB\n'RAM  {0:N1} / {1:N1} GB' -f $used, ($os.TotalVisibleMemorySize / 1MB)\n$b | Group-Object ProcessName | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Mb = ($_.Group | Measure-Object WorkingSet64 -Sum).Sum / 1MB } } |\n  Sort-Object Mb -Descending | Select-Object -First 5 | ForEach-Object { '  {0,6:N0} MB  {1}' -f $_.Mb, $_.Name }\n''\n'Disk'\nGet-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object {\n  '  {0}  {1:N0} GB free of {2:N0} GB{3}' -f $_.DeviceID, ($_.FreeSpace / 1GB), ($_.Size / 1GB), $(if ($_.FreeSpace / $_.Size -lt 0.1) { '  <- low' } else { '' })\n}\n''\n$startup = @(Get-CimInstance Win32_StartupCommand).Count\n'Startup apps: {0}' -f $startup\n$reboot = $false\ntry { $reboot = (New-Object -ComObject Microsoft.Update.SystemInfo).RebootRequired } catch {}\n'Restart pending for updates: {0}' -f $(if ($reboot) { 'yes' } else { 'no' })\n$up = (Get-Date) - $os.LastBootUpTime\n'Up for {0} days {1} h' -f $up.Days, $up.Hours",
+      "timeoutSec": 60
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "למה המחשב איטי?",
+      "description": "מציג את האפליקציות שצורכות הכי הרבה מעבד וזיכרון, מקום פנוי בדיסק, אפליקציות שעולות עם Windows והאם הפעלה מחדש ממתינה לעדכונים."
+    },
+    "ar": {
+      "name": "لماذا الكمبيوتر بطيء؟",
+      "description": "يعرض التطبيقات الأكثر استهلاكًا للمعالج والذاكرة، والمساحة الحرة على القرص، وتطبيقات بدء التشغيل، وما إذا كانت إعادة التشغيل تنتظر التحديثات."
+    },
+    "de": {
+      "name": "Warum ist mein PC langsam?",
+      "description": "Zeigt die Apps mit der meisten CPU- und Speicherlast, freien Speicherplatz, Autostart-Apps und ob ein Neustart für Updates aussteht."
+    },
+    "es": {
+      "name": "¿Por qué va lento mi PC?",
+      "description": "Muestra las apps que más CPU y memoria usan, el espacio libre en disco, las apps de inicio y si hay un reinicio pendiente por actualizaciones."
+    },
+    "fr": {
+      "name": "Pourquoi mon PC est lent ?",
+      "description": "Affiche les applis qui utilisent le plus de processeur et de mémoire, l'espace disque libre, les applis au démarrage et si un redémarrage attend des mises à jour."
+    },
+    "hi": {
+      "name": "मेरा कंप्यूटर धीमा क्यों है?",
+      "description": "सबसे ज़्यादा CPU और मेमोरी लेने वाले ऐप, डिस्क की खाली जगह, स्टार्टअप ऐप और क्या अपडेट के लिए रीस्टार्ट बाकी है, दिखाता है।"
+    },
+    "pt": {
+      "name": "Por que meu PC está lento?",
+      "description": "Mostra os apps que mais usam CPU e memória, o espaço livre no disco, os apps de inicialização e se há uma reinicialização pendente de atualizações."
+    },
+    "ru": {
+      "name": "Почему ПК тормозит?",
+      "description": "Показывает приложения, которые больше всего нагружают процессор и память, свободное место на диске, автозагрузку и ждёт ли перезагрузка обновлений."
+    },
+    "zh": {
+      "name": "电脑为什么变慢？",
+      "description": "显示占用 CPU 和内存最多的应用、磁盘剩余空间、开机启动的应用，以及是否有等待更新的重启。"
+    }
+  }
+}

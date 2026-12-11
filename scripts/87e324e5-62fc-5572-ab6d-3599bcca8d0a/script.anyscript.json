@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "name": "Quiet TV for a call",
+  "description": "Pauses what's playing on the TV and mutes it, for when the phone rings. Run it again to unmute, then press play.",
+  "steps": [
+    {
+      "on": "tv",
+      "do": "mediaControl",
+      "value": "pause",
+      "optional": true
+    },
+    {
+      "on": "tv",
+      "do": "key",
+      "key": "VolumeMute"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "שקט בטלוויזיה לשיחה",
+      "description": "עוצר את מה שמתנגן בטלוויזיה ומשתיק אותה, לרגע שהטלפון מצלצל. הרצה נוספת מבטלת את ההשתקה, ואז לוחצים על הפעלה."
+    },
+    "ar": {
+      "name": "تلفزيون هادئ للمكالمة",
+      "description": "يوقف ما يُعرض على التلفزيون مؤقتًا ويكتم صوته عندما يرن الهاتف. شغّله مرة أخرى لإلغاء الكتم، ثم اضغط تشغيل."
+    },
+    "de": {
+      "name": "Fernseher leise fürs Telefonat",
+      "description": "Pausiert, was auf dem Fernseher läuft, und schaltet ihn stumm, wenn das Telefon klingelt. Nochmal ausführen hebt die Stummschaltung auf, dann auf Play drücken."
+    },
+    "es": {
+      "name": "Silenciar la tele para una llamada",
+      "description": "Pausa lo que suena en la tele y la silencia cuando suena el teléfono. Vuelve a ejecutarlo para quitar el silencio y luego pulsa reproducir."
+    },
+    "fr": {
+      "name": "Couper la télé pour un appel",
+      "description": "Met en pause ce qui passe à la télé et coupe le son quand le téléphone sonne. Relancez-le pour remettre le son, puis appuyez sur lecture."
+    },
+    "hi": {
+      "name": "कॉल के लिए टीवी शांत",
+      "description": "फ़ोन बजने पर टीवी पर जो चल रहा है उसे रोकता है और म्यूट करता है। अनम्यूट करने के लिए इसे फिर चलाएँ, फिर प्ले दबाएँ।"
+    },
+    "pt": {
+      "name": "TV em silêncio para uma ligação",
+      "description": "Pausa o que está passando na TV e tira o som quando o telefone toca. Execute de novo para voltar o som e depois aperte play."
+    },
+    "ru": {
+      "name": "Тихий телевизор для звонка",
+      "description": "Ставит телевизор на паузу и выключает звук, когда звонит телефон. Запустите ещё раз, чтобы вернуть звук, затем нажмите «Воспроизвести»."
+    },
+    "zh": {
+      "name": "接电话时让电视安静",
+      "description": "电话响起时暂停电视上的内容并静音。再运行一次取消静音，然后按播放。"
+    }
+  }
+}

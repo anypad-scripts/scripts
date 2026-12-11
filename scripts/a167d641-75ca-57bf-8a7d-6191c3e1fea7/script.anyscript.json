@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "name": "Couch mode",
+  "description": "Wakes the PC, moves its picture to the TV and opens Steam Big Picture.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "wake"
+    },
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "DisplaySwitch.exe /external\nStart-Sleep -Seconds 4\n'The picture is on the TV.'",
+      "timeoutSec": 20
+    },
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "$steam = (Get-ItemProperty 'HKCU:\\Software\\Valve\\Steam' -ErrorAction SilentlyContinue).SteamExe\nif (-not $steam -or -not (Test-Path $steam)) { 'Steam is not installed on this PC.'; exit 1 }\nStart-Process 'steam://open/bigpicture'\n'Steam Big Picture is opening.'"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "מצב ספה",
+      "description": "מעיר את המחשב, מעביר את התמונה שלו לטלוויזיה ופותח את Steam Big Picture."
+    },
+    "ar": {
+      "name": "وضع الأريكة",
+      "description": "يوقظ الكمبيوتر وينقل صورته إلى التلفزيون ويفتح Steam Big Picture."
+    },
+    "de": {
+      "name": "Sofa-Modus",
+      "description": "Weckt den PC, schickt sein Bild auf den Fernseher und öffnet Steam Big Picture."
+    },
+    "es": {
+      "name": "Modo sofá",
+      "description": "Despierta el PC, pasa su imagen a la tele y abre Steam Big Picture."
+    },
+    "fr": {
+      "name": "Mode canapé",
+      "description": "Réveille le PC, envoie son image sur la télé et ouvre Steam Big Picture."
+    },
+    "hi": {
+      "name": "सोफ़ा मोड",
+      "description": "कंप्यूटर को जगाता है, उसकी तस्वीर टीवी पर भेजता है और Steam Big Picture खोलता है।"
+    },
+    "pt": {
+      "name": "Modo sofá",
+      "description": "Acorda o PC, passa a imagem dele para a TV e abre o Steam Big Picture."
+    },
+    "ru": {
+      "name": "Режим дивана",
+      "description": "Будит ПК, выводит изображение на телевизор и открывает Steam Big Picture."
+    },
+    "zh": {
+      "name": "沙发模式",
+      "description": "唤醒电脑，把画面切到电视上，并打开 Steam Big Picture。"
+    }
+  }
+}

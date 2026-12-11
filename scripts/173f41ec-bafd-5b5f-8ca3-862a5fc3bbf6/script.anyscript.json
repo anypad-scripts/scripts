@@ -1,0 +1,85 @@
+{
+  "formatVersion": 1,
+  "name": "Start a presentation",
+  "description": "Opens a PowerPoint file as a slide show. Use it with a slides layout to move between slides.",
+  "params": [
+    {
+      "key": "file",
+      "label": "PowerPoint file (empty: the last one you opened)",
+      "type": "text",
+      "default": ""
+    }
+  ],
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "$file = \"{{file}}\".Trim().Trim('\"')\nif (-not $file) {\n  $shell = New-Object -ComObject WScript.Shell\n  $file = Get-ChildItem \"$env:APPDATA\\Microsoft\\Windows\\Recent\\*.ppt*.lnk\" -ErrorAction SilentlyContinue |\n    Sort-Object LastWriteTime -Descending | ForEach-Object { $shell.CreateShortcut($_.FullName).TargetPath } |\n    Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1\n  if (-not $file) { 'No recent PowerPoint file found. Type the file path in this script''s settings.'; exit 1 }\n}\nif (-not (Test-Path $file)) { 'File not found: ' + $file; exit 1 }\ntry { Start-Process powerpnt.exe -ArgumentList '/S', ('\"' + $file + '\"') -ErrorAction Stop }\ncatch { 'PowerPoint is not installed on this PC.'; exit 1 }\n'Presenting ' + [IO.Path]::GetFileName($file)"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "התחלת מצגת",
+      "description": "פותח קובץ PowerPoint כמצגת. השתמש בו יחד עם פריסת שקופיות כדי לעבור בין השקופיות.",
+      "params": {
+        "file": "קובץ PowerPoint (ריק: האחרון שפתחת)"
+      }
+    },
+    "ar": {
+      "name": "بدء عرض تقديمي",
+      "description": "يفتح ملف PowerPoint كعرض شرائح. استخدمه مع تخطيط الشرائح للتنقل بين الشرائح.",
+      "params": {
+        "file": "ملف PowerPoint (فارغ: آخر ملف فتحته)"
+      }
+    },
+    "de": {
+      "name": "Präsentation starten",
+      "description": "Öffnet eine PowerPoint-Datei als Bildschirmpräsentation. Mit einem Folien-Layout wechselst du die Folien.",
+      "params": {
+        "file": "PowerPoint-Datei (leer: die zuletzt geöffnete)"
+      }
+    },
+    "es": {
+      "name": "Empezar una presentación",
+      "description": "Abre un archivo de PowerPoint como presentación. Úsalo con un diseño de diapositivas para pasar de una a otra.",
+      "params": {
+        "file": "Archivo de PowerPoint (vacío: el último que abriste)"
+      }
+    },
+    "fr": {
+      "name": "Lancer une présentation",
+      "description": "Ouvre un fichier PowerPoint en diaporama. Utilisez-le avec une disposition Diapositives pour changer de diapositive.",
+      "params": {
+        "file": "Fichier PowerPoint (vide : le dernier ouvert)"
+      }
+    },
+    "hi": {
+      "name": "प्रेज़ेंटेशन शुरू करें",
+      "description": "PowerPoint फ़ाइल को स्लाइड शो की तरह खोलता है। स्लाइड बदलने के लिए इसे स्लाइड लेआउट के साथ इस्तेमाल करें।",
+      "params": {
+        "file": "PowerPoint फ़ाइल (खाली: आख़िरी खोली गई)"
+      }
+    },
+    "pt": {
+      "name": "Iniciar uma apresentação",
+      "description": "Abre um arquivo do PowerPoint como apresentação de slides. Use com um layout de slides para passar entre eles.",
+      "params": {
+        "file": "Arquivo do PowerPoint (vazio: o último que você abriu)"
+      }
+    },
+    "ru": {
+      "name": "Начать презентацию",
+      "description": "Открывает файл PowerPoint в режиме показа слайдов. Используйте вместе с раскладкой для слайдов, чтобы листать их.",
+      "params": {
+        "file": "Файл PowerPoint (пусто: последний открытый)"
+      }
+    },
+    "zh": {
+      "name": "开始演示",
+      "description": "以幻灯片放映方式打开 PowerPoint 文件。配合幻灯片布局即可翻页。",
+      "params": {
+        "file": "PowerPoint 文件（留空：最近打开的那个）"
+      }
+    }
+  }
+}

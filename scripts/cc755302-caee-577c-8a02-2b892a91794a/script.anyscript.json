@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "Lock the PC",
+  "description": "Locks the PC right away, like Windows+L. Everything keeps running behind the lock screen.",
+  "steps": [
+    {
+      "on": "pc",
+      "do": "powershell",
+      "code": "Add-Type -Namespace AnyPad -Name Session -MemberDefinition '[DllImport(\"user32.dll\", SetLastError = true)] public static extern bool LockWorkStation();'\nif (-not [AnyPad.Session]::LockWorkStation()) {\n  'Windows refused to lock the PC (error {0}).' -f [Runtime.InteropServices.Marshal]::GetLastWin32Error()\n  exit 1\n}\n'The PC is locked.'"
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "נעל את המחשב",
+      "description": "נועל את המחשב מיד, כמו Windows+L. הכל ממשיך לרוץ מאחורי מסך הנעילה."
+    },
+    "ar": {
+      "name": "اقفل الكمبيوتر",
+      "description": "يقفل الكمبيوتر فورًا مثل Windows+L. يستمر كل شيء في العمل خلف شاشة القفل."
+    },
+    "de": {
+      "name": "PC sperren",
+      "description": "Sperrt den PC sofort, wie Windows+L. Alles läuft hinter dem Sperrbildschirm weiter."
+    },
+    "es": {
+      "name": "Bloquear el PC",
+      "description": "Bloquea el PC al instante, como Windows+L. Todo sigue funcionando detrás de la pantalla de bloqueo."
+    },
+    "fr": {
+      "name": "Verrouiller le PC",
+      "description": "Verrouille le PC tout de suite, comme Windows+L. Tout continue de tourner derrière l'écran de verrouillage."
+    },
+    "hi": {
+      "name": "कंप्यूटर लॉक करें",
+      "description": "कंप्यूटर को तुरंत लॉक करता है, Windows+L की तरह। लॉक स्क्रीन के पीछे सब चलता रहता है।"
+    },
+    "pt": {
+      "name": "Bloquear o PC",
+      "description": "Bloqueia o PC na hora, como Windows+L. Tudo continua rodando atrás da tela de bloqueio."
+    },
+    "ru": {
+      "name": "Заблокировать ПК",
+      "description": "Сразу блокирует ПК, как Windows+L. Всё продолжает работать за экраном блокировки."
+    },
+    "zh": {
+      "name": "锁定电脑",
+      "description": "立即锁定电脑，和 Windows+L 一样。锁屏后面的程序继续运行。"
+    }
+  }
+}

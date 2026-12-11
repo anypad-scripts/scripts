@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "name": "Wake the console",
+  "description": "Wakes the PlayStation or Xbox from rest mode and goes to its home screen.",
+  "steps": [
+    {
+      "on": "console",
+      "do": "wake",
+      "hint": "Rest mode must allow waking over the network (PlayStation: \"Enable turning on from network\"; Xbox: Sleep power mode)."
+    },
+    {
+      "on": "console",
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "on": "console",
+      "do": "key",
+      "key": "Home",
+      "optional": true
+    }
+  ],
+  "translations": {
+    "he": {
+      "name": "הער את הקונסולה",
+      "description": "מעיר את ה-PlayStation או ה-Xbox ממצב מנוחה ועובר למסך הבית שלה."
+    },
+    "ar": {
+      "name": "أيقظ جهاز الألعاب",
+      "description": "يوقظ PlayStation أو Xbox من وضع الراحة وينتقل إلى شاشته الرئيسية."
+    },
+    "de": {
+      "name": "Konsole wecken",
+      "description": "Weckt PlayStation oder Xbox aus dem Ruhemodus und wechselt zum Startbildschirm."
+    },
+    "es": {
+      "name": "Despertar la consola",
+      "description": "Despierta la PlayStation o la Xbox del modo de reposo y va a su pantalla de inicio."
+    },
+    "fr": {
+      "name": "Réveiller la console",
+      "description": "Sort la PlayStation ou la Xbox du mode repos et va à son écran d'accueil."
+    },
+    "hi": {
+      "name": "कंसोल जगाएँ",
+      "description": "PlayStation या Xbox को रेस्ट मोड से जगाता है और उसकी होम स्क्रीन पर ले जाता है।"
+    },
+    "pt": {
+      "name": "Acordar o console",
+      "description": "Tira o PlayStation ou o Xbox do modo de repouso e vai para a tela inicial."
+    },
+    "ru": {
+      "name": "Разбудить консоль",
+      "description": "Выводит PlayStation или Xbox из режима покоя и открывает главный экран."
+    },
+    "zh": {
+      "name": "唤醒游戏机",
+      "description": "把 PlayStation 或 Xbox 从待机模式唤醒，并回到主屏幕。"
+    }
+  }
+}
